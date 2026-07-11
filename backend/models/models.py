@@ -82,7 +82,7 @@ class Colaborador(Base):
     estado = Column(String(2))
 
     # Dados profissionais
-    matricula = Column(String(20), unique=True)
+    matricula = Column(String(20))
     cargo = Column(String(100))
     setor = Column(String(100))
     local = Column(String(100))
