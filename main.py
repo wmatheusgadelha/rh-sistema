@@ -202,10 +202,18 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         if os.environ.get("RESET_SEED") == "true":
-            print("⚠️  RESET_SEED ativado — dropando e recriando todas as tabelas...")
-            Base.metadata.drop_all(bind=engine)
+            print("⚠️  RESET_SEED ativado — recriando tabelas RH...")
+            with engine.connect() as conn:
+                from sqlalchemy import text
+                conn.execute(text("DROP TABLE IF EXISTS rh_folha_pagamentos CASCADE"))
+                conn.execute(text("DROP TABLE IF EXISTS rh_folha_eventos CASCADE"))
+                conn.execute(text("DROP TABLE IF EXISTS rh_folha_mes CASCADE"))
+                conn.execute(text("DROP TABLE IF EXISTS rh_pontos CASCADE"))
+                conn.execute(text("DROP TABLE IF EXISTS rh_colaboradores CASCADE"))
+                conn.execute(text("DROP TABLE IF EXISTS rh_users CASCADE"))
+                conn.commit()
             Base.metadata.create_all(bind=engine)
-            print("✅ Tabelas recriadas com estrutura atualizada")
+            print("✅ Tabelas RH recriadas com estrutura atualizada")
         seed_demo(db)
     finally:
         db.close()
