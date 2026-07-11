@@ -202,14 +202,10 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         if os.environ.get("RESET_SEED") == "true":
-            print("⚠️  RESET_SEED ativado — limpando dados...")
-            db.query(FolhaPagamento).delete()
-            db.query(FolhaEvento).delete()
-            db.query(FolhaMes).delete()
-            db.query(RegistroPonto).delete()
-            db.query(Colaborador).delete()
-            db.query(RhUser).delete()
-            db.commit()
+            print("⚠️  RESET_SEED ativado — dropando e recriando todas as tabelas...")
+            Base.metadata.drop_all(bind=engine)
+            Base.metadata.create_all(bind=engine)
+            print("✅ Tabelas recriadas com estrutura atualizada")
         seed_demo(db)
     finally:
         db.close()
