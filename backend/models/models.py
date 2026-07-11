@@ -60,7 +60,7 @@ class Colaborador(Base):
 
     # Dados pessoais
     nome = Column(String(150), nullable=False)
-    cpf = Column(String(14), unique=True, nullable=False)
+    cpf = Column(String(20), unique=True, nullable=False)
     rg = Column(String(20))
     data_nascimento = Column(Date)
     estado_civil = Column(String(20))
