@@ -43,8 +43,6 @@ def buscar_colaborador(colab_id: int, db: Session = Depends(get_db), current_use
 def criar_colaborador(data: ColaboradorCreate, db: Session = Depends(get_db), current_user=Depends(require_gestor)):
     if db.query(Colaborador).filter(Colaborador.cpf == data.cpf).first():
         raise HTTPException(status_code=400, detail="CPF já cadastrado")
-    if data.matricula and db.query(Colaborador).filter(Colaborador.matricula == data.matricula).first():
-        raise HTTPException(status_code=400, detail="Matrícula já cadastrada")
     c = Colaborador(**data.model_dump())
     db.add(c)
     db.commit()
