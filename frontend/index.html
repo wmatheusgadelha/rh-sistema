@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RH — Qualimpel</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #1a5276;
+  --primary-light: #2e86c1;
+  --primary-dark: #154360;
+  --accent: #27ae60;
+  --accent-light: #2ecc71;
+  --danger: #e74c3c;
+  --warning: #f39c12;
+  --warning-light: #f8c471;
+  --bg: #f0f4f8;
+  --sidebar-bg: #0d2137;
+  --card: #ffffff;
+  --text: #1a252f;
+  --text-muted: #7f8c8d;
+  --border: #d5d8dc;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 230px; min-width: 230px; background: var(--sidebar-bg);
+  display: flex; flex-direction: column; overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 20px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo .logo-title { font-size: 16px; font-weight: 700; color: #fff; }
+.sidebar-logo .logo-sub { font-size: 10px; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.nav-section { padding: 10px 0 4px; }
+.nav-label { font-size: 9px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 16px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; cursor: pointer; color: rgba(255,255,255,0.65);
+  font-size: 13px; border-left: 3px solid transparent;
+  transition: all 0.15s;
+}
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: rgba(41,128,185,0.25); color: #fff; border-left-color: var(--primary-light); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-user {
+  margin-top: auto; padding: 14px 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-user .user-name { font-size: 12px; color: #fff; font-weight: 600; }
+.sidebar-user .user-role { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+.btn-logout { font-size: 11px; color: rgba(255,255,255,0.4); cursor: pointer; margin-top: 8px; }
+.btn-logout:hover { color: var(--danger); }
+
+/* MAIN */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#topbar {
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+#topbar h1 { font-size: 17px; font-weight: 700; color: var(--primary-dark); }
+#topbar .topbar-right { display: flex; align-items: center; gap: 12px; }
+#content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* CARDS */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; }
+.card-title { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  box-shadow: var(--shadow); border-left: 4px solid var(--primary-light);
+}
+.kpi-card.green { border-left-color: var(--accent); }
+.kpi-card.orange { border-left-color: var(--warning); }
+.kpi-card.red { border-left-color: var(--danger); }
+.kpi-card.purple { border-left-color: #8e44ad; }
+.kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-value { font-size: 26px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+.kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+/* CHARTS GRID */
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.chart-card canvas { max-height: 220px; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 7px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.15s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--accent); color: #fff; }
+.btn-success:hover { background: #219a52; }
+.btn-warning { background: var(--warning); color: #fff; }
+.btn-warning:hover { background: #d68910; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #c0392b; }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-outline:hover { background: var(--primary); color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-icon { padding: 6px; border-radius: 6px; background: transparent; border: none; cursor: pointer; font-size: 15px; }
+.btn-icon:hover { background: var(--bg); }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f4f6f9; color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 2px solid var(--border); }
+td { padding: 11px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+tr:hover td { background: #fafbfc; }
+
+/* SEARCH/FILTER BAR */
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-bar input, .filter-bar select {
+  padding: 8px 12px; border: 1.5px solid var(--border);
+  border-radius: 7px; font-size: 13px; background: var(--card);
+  outline: none; transition: border 0.15s;
+}
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--primary-light); }
+.search-input { min-width: 220px; }
+
+/* BADGES */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.badge-green { background: #d5f5e3; color: #1e8449; }
+.badge-red { background: #fadbd8; color: #922b21; }
+.badge-orange { background: #fef9e7; color: #9a7d0a; }
+.badge-blue { background: #d6eaf8; color: #1a5276; }
+.badge-gray { background: #eaecee; color: #566573; }
+.badge-purple { background: #e8daef; color: #6c3483; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 20px;
+}
+.modal {
+  background: var(--card); border-radius: 14px; width: 100%; max-width: 680px;
+  max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--card); z-index: 1;
+}
+.modal-header h2 { font-size: 16px; font-weight: 700; color: var(--primary-dark); }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+.modal-close:hover { color: var(--danger); }
+
+/* FORMS */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid.col1 { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+input, select, textarea {
+  padding: 9px 12px; border: 1.5px solid var(--border);
+  border-radius: 7px; font-size: 13px; font-family: inherit;
+  outline: none; transition: border 0.15s; width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary-light); }
+textarea { resize: vertical; min-height: 80px; }
+.section-divider {
+  grid-column: 1 / -1; font-size: 12px; font-weight: 700;
+  color: var(--primary); text-transform: uppercase; letter-spacing: 1px;
+  border-bottom: 2px solid var(--primary-light); padding-bottom: 4px; margin-top: 8px;
+}
+
+/* TABS */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab-btn {
+  padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+  color: var(--text-muted); background: none; border: none;
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all 0.15s;
+}
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* PERFIL */
+.perfil-header {
+  display: flex; align-items: center; gap: 20px;
+  padding: 20px; background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+  border-radius: var(--radius); color: #fff; margin-bottom: 20px;
+}
+.avatar-circle {
+  width: 70px; height: 70px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); display: flex; align-items: center;
+  justify-content: center; font-size: 28px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.perfil-info h2 { font-size: 20px; font-weight: 700; }
+.perfil-info p { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+.perfil-badges { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info-item label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.info-item p { font-size: 14px; color: var(--text); margin-top: 2px; }
+
+/* FOLHA */
+.folha-status { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.step-indicator { display: flex; align-items: center; gap: 8px; }
+.step { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.step.done { background: var(--accent); color: #fff; }
+.step.current { background: var(--primary); color: #fff; }
+.step.pending { background: var(--border); color: var(--text-muted); }
+.step-line { width: 30px; height: 2px; background: var(--border); }
+.step-line.done { background: var(--accent); }
+
+/* PONTO TABLE */
+.ponto-day { font-weight: 600; }
+.ponto-weekend { background: #fef9e7 !important; }
+.ponto-falta { background: #fadbd8 !important; }
+
+/* LOGIN */
+#login-screen {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #0d2137 0%, #1a5276 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.login-box {
+  background: #fff; border-radius: 16px; padding: 40px;
+  width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.login-logo { text-align: center; margin-bottom: 28px; }
+.login-logo .title { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
+.login-logo .sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.login-box .form-group { margin-bottom: 14px; }
+.login-error { background: #fadbd8; color: var(--danger); padding: 10px 14px; border-radius: 7px; font-size: 13px; margin-bottom: 14px; display: none; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1a252f; color: #fff; padding: 12px 20px;
+  border-radius: 8px; font-size: 13px; z-index: 9999;
+  opacity: 0; transform: translateY(10px);
+  transition: all 0.25s; pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.success { background: var(--accent); }
+#toast.error { background: var(--danger); }
+
+/* LOADING */
+.loading { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+.spin { display: inline-block; width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  #sidebar { width: 56px; min-width: 56px; }
+  .nav-item span:not(.icon) { display: none; }
+  .sidebar-logo .logo-title, .sidebar-logo .logo-sub, .nav-label, .sidebar-user .user-name, .sidebar-user .user-role, .btn-logout { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="title">👥 RH — Qualimpel</div>
+      <div class="sub">Sistema de Recursos Humanos</div>
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <div class="form-group">
+      <label>E-mail</label>
+      <input type="email" id="login-email" placeholder="seu@email.com" value="admin@rh.com">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="login-password" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px;justify-content:center;padding:12px" onclick="doLogin()">Entrar</button>
+    <p style="text-align:center;margin-top:16px;font-size:11px;color:#aaa">Qualimpel Indústria Química © 2025</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;width:100%;display:none">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">👥 RH</div>
+      <div class="logo-sub">Qualimpel</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="showSection('dashboard')" id="nav-dashboard">
+        <span class="icon">📊</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showSection('colaboradores')" id="nav-colaboradores">
+        <span class="icon">👤</span><span>Colaboradores</span>
+      </div>
+      <div class="nav-item" onclick="showSection('ponto')" id="nav-ponto">
+        <span class="icon">🕐</span><span>Ponto</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Folha</div>
+      <div class="nav-item" onclick="showSection('folha')" id="nav-folha">
+        <span class="icon">💰</span><span>Folha de Pagamento</span>
+      </div>
+    </div>
+    <div class="nav-section" id="nav-admin-section">
+      <div class="nav-label">Administração</div>
+      <div class="nav-item" onclick="showSection('usuarios')" id="nav-usuarios">
+        <span class="icon">🔐</span><span>Usuários</span>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-name" id="sidebar-user-name">Carregando...</div>
+      <div class="user-role" id="sidebar-user-role"></div>
+      <div class="btn-logout" onclick="logout()">⬅ Sair</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <h1 id="topbar-title">Dashboard</h1>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="showMinhaConta()">⚙ Minha Conta</button>
+      </div>
+    </div>
+    <div id="content">
+      <!-- Sections rendered here -->
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const API = '';
+let token = localStorage.getItem('rh_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('rh_user') || 'null');
+let currentSection = 'dashboard';
+let colaboradoresCache = [];
+let folhasCache = [];
+let chartInstances = {};
+
+// ─── API HELPER ───────────────────────────────────────────────────────────────
+async function api(method, path, body = null) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { logout(); return null; }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Erro ${res.status}`);
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+async function apiForm(path, formData) {
+  const res = await fetch(API + path, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}` },
+    body: formData
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Erro ${res.status}`);
+  }
+  return res.json();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  setTimeout(() => el.className = '', 3000);
+}
+
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  try {
+    const fd = new FormData();
+    fd.append('username', email);
+    fd.append('password', pass);
+    const res = await fetch(API + '/api/auth/token', { method: 'POST', body: fd });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.detail); }
+    const data = await res.json();
+    token = data.access_token;
+    currentUser = data.user;
+    localStorage.setItem('rh_token', token);
+    localStorage.setItem('rh_user', JSON.stringify(currentUser));
+    initApp();
+  } catch(e) {
+    errEl.textContent = e.message || 'Erro ao fazer login';
+    errEl.style.display = 'block';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('rh_token');
+  localStorage.removeItem('rh_user');
+  token = ''; currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('sidebar-user-name').textContent = currentUser?.nome || '';
+  document.getElementById('sidebar-user-role').textContent = currentUser?.role || '';
+  if (currentUser?.role !== 'admin') {
+    document.getElementById('nav-admin-section').style.display = 'none';
+  }
+  showSection('dashboard');
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+
+if (token && currentUser) initApp();
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function showSection(name) {
+  currentSection = name;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const nav = document.getElementById(`nav-${name}`);
+  if (nav) nav.classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard', colaboradores: 'Colaboradores',
+    ponto: 'Controle de Ponto', folha: 'Folha de Pagamento', usuarios: 'Usuários'
+  };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spin"></div><br>Carregando...</div>';
+  const renders = {
+    dashboard: renderDashboard, colaboradores: renderColaboradores,
+    ponto: renderPonto, folha: renderFolha, usuarios: renderUsuarios
+  };
+  if (renders[name]) renders[name]();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+async function renderDashboard() {
+  const content = document.getElementById('content');
+  try {
+    const stats = await api('GET', '/api/dashboard/stats');
+    const fmt = v => v?.toLocaleString('pt-BR', {style:'currency',currency:'BRL'}) || 'R$ 0,00';
+
+    content.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Ativos</div>
+        <div class="kpi-value">${stats.ativos}</div>
+        <div class="kpi-sub">de ${stats.total_colaboradores} total</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Afastados</div>
+        <div class="kpi-value">${stats.afastados}</div>
+        <div class="kpi-sub">colaboradores</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Desligados</div>
+        <div class="kpi-value">${stats.desligados}</div>
+        <div class="kpi-sub">histórico</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CLT</div>
+        <div class="kpi-value">${stats.total_clt}</div>
+        <div class="kpi-sub">registrados</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">PJ</div>
+        <div class="kpi-value">${stats.total_pj}</div>
+        <div class="kpi-sub">contratados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Folha Atual</div>
+        <div class="kpi-value" style="font-size:16px">${fmt(stats.folha_mes_atual)}</div>
+        <div class="kpi-sub">líquido a pagar</div>
+      </div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="card-title">👥 Por Setor</div>
+        <canvas id="chart-setor"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">📊 Folha Mensal (R$)</div>
+        <canvas id="chart-folha"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">🔗 CLT vs PJ</div>
+        <canvas id="chart-vinculo"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">🏭 MOD vs MOI</div>
+        <canvas id="chart-mo"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Histórico de Folhas</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mês</th><th>Descrição</th><th>Status</th><th>Proventos</th><th>Líquido</th></tr></thead>
+          <tbody>
+            ${(stats.folhas_historico || []).map(f => `
+              <tr>
+                <td><strong>${f.mes_ref}</strong></td>
+                <td>${f.descricao || '-'}</td>
+                <td>${badgeFolha(f.status)}</td>
+                <td>${fmt(f.total_proventos)}</td>
+                <td>${fmt(f.total_liquido)}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="5" style="text-align:center;color:#999">Nenhuma folha encontrada</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+    // Charts
+    destroyCharts();
+    const setorLabels = Object.keys(stats.por_setor || {});
+    const setorValues = Object.values(stats.por_setor || {});
+    chartInstances['setor'] = new Chart(document.getElementById('chart-setor'), {
+      type: 'bar',
+      data: { labels: setorLabels, datasets: [{ label: 'Colaboradores', data: setorValues, backgroundColor: '#2e86c1' }] },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+    const folhaLabels = (stats.folhas_historico || []).map(f => f.mes_ref);
+    const folhaValues = (stats.folhas_historico || []).map(f => f.total_liquido || 0);
+    chartInstances['folha'] = new Chart(document.getElementById('chart-folha'), {
+      type: 'line',
+      data: { labels: folhaLabels, datasets: [{ label: 'Líquido (R$)', data: folhaValues, borderColor: '#27ae60', backgroundColor: 'rgba(39,174,96,0.1)', fill: true, tension: 0.3 }] },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+    chartInstances['vinculo'] = new Chart(document.getElementById('chart-vinculo'), {
+      type: 'doughnut',
+      data: { labels: ['CLT', 'PJ'], datasets: [{ data: [stats.total_clt, stats.total_pj], backgroundColor: ['#2e86c1', '#8e44ad'] }] },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+    chartInstances['mo'] = new Chart(document.getElementById('chart-mo'), {
+      type: 'doughnut',
+      data: { labels: ['MOD', 'MOI'], datasets: [{ data: [stats.total_mod, stats.total_moi], backgroundColor: ['#27ae60', '#f39c12'] }] },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  } catch(e) {
+    content.innerHTML = `<div class="card"><p style="color:red">Erro ao carregar dashboard: ${e.message}</p></div>`;
+  }
+}
+
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+  chartInstances = {};
+}
+
+function badgeFolha(status) {
+  const map = { aberta: 'badge-blue', fechada: 'badge-orange', paga: 'badge-green' };
+  return `<span class="badge ${map[status] || 'badge-gray'}">${status}</span>`;
+}
+
+// ─── COLABORADORES ────────────────────────────────────────────────────────────
+async function renderColaboradores() {
+  const content = document.getElementById('content');
+  try {
+    colaboradoresCache = await api('GET', '/api/colaboradores/');
+    renderColabTabela(colaboradoresCache);
+  } catch(e) {
+    content.innerHTML = `<div class="card"><p style="color:red">Erro: ${e.message}</p></div>`;
+  }
+}
+
+function renderColabTabela(lista) {
+  const content = document.getElementById('content');
+  const canEdit = currentUser?.role !== 'tecnico';
+  content.innerHTML = `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="card-title" style="margin:0">👤 Colaboradores (${lista.length})</div>
+      ${canEdit ? `<button class="btn btn-primary" onclick="abrirModalColab()">+ Novo Colaborador</button>` : ''}
+    </div>
+    <div class="filter-bar">
+      <input class="search-input" type="text" placeholder="🔍 Buscar por nome, CPF ou matrícula..." oninput="filtrarColabs(this.value)" id="busca-colab">
+      <select onchange="filtrarColabsStatus(this.value)">
+        <option value="">Todos os status</option>
+        <option value="ativo">Ativo</option>
+        <option value="afastado">Afastado</option>
+        <option value="desligado">Desligado</option>
+      </select>
+      <select onchange="filtrarColabsVinculo(this.value)">
+        <option value="">CLT + PJ</option>
+        <option value="CLT">CLT</option>
+        <option value="PJ">PJ</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Nome</th><th>Matrícula</th><th>Cargo</th><th>Setor</th>
+          <th>Vínculo</th><th>Salário</th><th>Status</th><th>Ações</th>
+        </tr></thead>
+        <tbody id="colab-tbody">
+          ${lista.map(c => colabRow(c)).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function colabRow(c) {
+  const statusBadge = {
+    ativo: 'badge-green', afastado: 'badge-orange', desligado: 'badge-red'
+  };
+  const fmt = v => v?.toLocaleString('pt-BR', {style:'currency',currency:'BRL'}) || '-';
+  return `<tr>
+    <td><strong style="cursor:pointer;color:var(--primary)" onclick="verPerfil(${c.id})">${c.nome}</strong></td>
+    <td>${c.matricula || '-'}</td>
+    <td>${c.cargo || '-'}</td>
+    <td>${c.setor || '-'}</td>
+    <td><span class="badge badge-blue">${c.vinculo || '-'}</span> <span class="badge badge-gray">${c.tipo_mo || ''}</span></td>
+    <td>${fmt(c.salario_base)}</td>
+    <td><span class="badge ${statusBadge[c.status] || 'badge-gray'}">${c.status}</span></td>
+    <td>
+      <button class="btn-icon" title="Ver perfil" onclick="verPerfil(${c.id})">👁</button>
+      ${currentUser?.role !== 'tecnico' ? `<button class="btn-icon" title="Editar" onclick="abrirModalColab(${c.id})">✏️</button>` : ''}
+    </td>
+  </tr>`;
+}
+
+let filtroStatus = '', filtroVinculo = '', filtroBusca = '';
+function filtrarColabs(busca) { filtroBusca = busca.toLowerCase(); aplicarFiltros(); }
+function filtrarColabsStatus(s) { filtroStatus = s; aplicarFiltros(); }
+function filtrarColabsVinculo(v) { filtroVinculo = v; aplicarFiltros(); }
+function aplicarFiltros() {
+  const lista = colaboradoresCache.filter(c => {
+    const matchBusca = !filtroBusca || c.nome.toLowerCase().includes(filtroBusca) ||
+      (c.cpf || '').includes(filtroBusca) || (c.matricula || '').toLowerCase().includes(filtroBusca);
+    const matchStatus = !filtroStatus || c.status === filtroStatus;
+    const matchVinculo = !filtroVinculo || c.vinculo === filtroVinculo;
+    return matchBusca && matchStatus && matchVinculo;
+  });
+  const tbody = document.getElementById('colab-tbody');
+  if (tbody) tbody.innerHTML = lista.map(c => colabRow(c)).join('');
+}
+
+// ─── PERFIL DO COLABORADOR ────────────────────────────────────────────────────
+async function verPerfil(id) {
+  const content = document.getElementById('content');
+  try {
+    const c = await api('GET', `/api/colaboradores/${id}`);
+    const fmt = v => v?.toLocaleString('pt-BR', {style:'currency',currency:'BRL'}) || '-';
+    const fmtDate = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
+    const initials = c.nome.split(' ').slice(0, 2).map(n => n[0]).join('');
+    const statusBadge = { ativo: 'badge-green', afastado: 'badge-orange', desligado: 'badge-red' };
+
+    content.innerHTML = `
+    <button class="btn btn-outline btn-sm" onclick="renderColaboradores()" style="margin-bottom:16px">← Voltar à lista</button>
+    <div class="perfil-header">
+      <div class="avatar-circle">${initials}</div>
+      <div class="perfil-info">
+        <h2>${c.nome}</h2>
+        <p>${c.cargo || ''} ${c.setor ? '· ' + c.setor : ''}</p>
+        <div class="perfil-badges">
+          <span class="badge ${statusBadge[c.status] || 'badge-gray'}">${c.status}</span>
+          <span class="badge badge-blue">${c.vinculo || '-'}</span>
+          <span class="badge badge-gray">${c.tipo_mo || ''}</span>
+          ${c.matricula ? `<span class="badge badge-purple">Mat. ${c.matricula}</span>` : ''}
+        </div>
+      </div>
+      ${currentUser?.role !== 'tecnico' ? `<button class="btn btn-outline" style="margin-left:auto;color:#fff;border-color:rgba(255,255,255,0.5)" onclick="abrirModalColab(${c.id})">✏️ Editar</button>` : ''}
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-dados')">📋 Dados Pessoais</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-contrato')">💼 Contrato & Salário</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-banco')">🏦 Dados Bancários</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-ponto-colab')">🕐 Ponto do Mês</button>
+    </div>
+
+    <div id="tab-dados" class="tab-pane active card">
+      <div class="info-grid">
+        <div class="info-item"><label>CPF</label><p>${c.cpf || '-'}</p></div>
+        <div class="info-item"><label>RG</label><p>${c.rg || '-'}</p></div>
+        <div class="info-item"><label>Data de Nascimento</label><p>${fmtDate(c.data_nascimento)}</p></div>
+        <div class="info-item"><label>Estado Civil</label><p>${c.estado_civil || '-'}</p></div>
+        <div class="info-item"><label>Gênero</label><p>${c.genero || '-'}</p></div>
+        <div class="info-item"><label>Escolaridade</label><p>${c.escolaridade || '-'}</p></div>
+        <div class="info-item"><label>Telefone</label><p>${c.telefone || '-'}</p></div>
+        <div class="info-item"><label>E-mail</label><p>${c.email || '-'}</p></div>
+        <div class="info-item" style="grid-column:1/-1"><label>Endereço</label>
+          <p>${[c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.estado].filter(Boolean).join(', ') || '-'}</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-contrato" class="tab-pane card" style="display:none">
+      <div class="info-grid">
+        <div class="info-item"><label>Cargo</label><p>${c.cargo || '-'}</p></div>
+        <div class="info-item"><label>Setor</label><p>${c.setor || '-'}</p></div>
+        <div class="info-item"><label>Local</label><p>${c.local || '-'}</p></div>
+        <div class="info-item"><label>CBO</label><p>${c.cbo || '-'}</p></div>
+        <div class="info-item"><label>Vínculo</label><p>${c.vinculo || '-'}</p></div>
+        <div class="info-item"><label>Tipo MO</label><p>${c.tipo_mo || '-'}</p></div>
+        <div class="info-item"><label>Admissão</label><p>${fmtDate(c.data_admissao)}</p></div>
+        <div class="info-item"><label>Demissão</label><p>${fmtDate(c.data_demissao)}</p></div>
+        <div class="info-item"><label>Salário Base</label><p><strong>${fmt(c.salario_base)}</strong></p></div>
+        <div class="info-item"><label>Cesta Básica</label><p>${fmt(c.cesta_basica)}</p></div>
+        <div class="info-item"><label>Aux. Transporte</label><p>${fmt(c.aux_transporte)}</p></div>
+        <div class="info-item"><label>Plano de Saúde</label><p>${fmt(c.plano_saude)}</p></div>
+        <div class="info-item"><label>Conv. Odonto</label><p>${fmt(c.convenio_odonto)}</p></div>
+        <div class="info-item"><label>Aux. Moradia</label><p>${fmt(c.aux_moradia)}</p></div>
+        <div class="info-item"><label>Cartão Caju</label><p>${fmt(c.caju_extra)}</p></div>
+      </div>
+    </div>
+
+    <div id="tab-banco" class="tab-pane card" style="display:none">
+      <div class="info-grid">
+        <div class="info-item"><label>Banco</label><p>${c.banco || '-'}</p></div>
+        <div class="info-item"><label>Agência</label><p>${c.agencia || '-'}</p></div>
+        <div class="info-item"><label>Conta</label><p>${c.conta || '-'}</p></div>
+        <div class="info-item"><label>Tipo de Conta</label><p>${c.tipo_conta || '-'}</p></div>
+        <div class="info-item" style="grid-column:1/-1"><label>Chave PIX</label><p>${c.pix || '-'}</p></div>
+        <div class="info-item" style="grid-column:1/-1"><label>Observações</label><p>${c.observacoes || '-'}</p></div>
+      </div>
+    </div>
+
+    <div id="tab-ponto-colab" class="tab-pane" style="display:none">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+          <div class="card-title" style="margin:0">🕐 Ponto — </div>
+          <input type="month" id="mes-ponto-colab" value="${new Date().toISOString().slice(0,7)}" onchange="carregarPontoColab(${c.id})">
+          ${currentUser?.role !== 'tecnico' ? `<button class="btn btn-primary btn-sm" onclick="abrirModalPonto(${c.id})">+ Lançar dia</button>` : ''}
+        </div>
+        <div id="ponto-colab-content"><div class="loading">Clique em um mês para carregar</div></div>
+      </div>
+    </div>`;
+
+    // Carregar ponto automaticamente
+    setTimeout(() => carregarPontoColab(c.id), 100);
+
+  } catch(e) {
+    content.innerHTML = `<div class="card"><p style="color:red">Erro: ${e.message}</p></div>`;
+  }
+}
+
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
+  btn.classList.add('active');
+  const pane = document.getElementById(tabId);
+  if (pane) { pane.style.display = 'block'; pane.classList.add('active'); }
+}
+
+async function carregarPontoColab(colaboradorId) {
+  const mes = document.getElementById('mes-ponto-colab')?.value;
+  if (!mes) return;
+  const div = document.getElementById('ponto-colab-content');
+  if (!div) return;
+  div.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+  try {
+    const [pontos, resumo] = await Promise.all([
+      api('GET', `/api/pontos/?colaborador_id=${colaboradorId}&mes_ref=${mes}`),
+      api('GET', `/api/pontos/resumo/${colaboradorId}/${mes}`)
+    ]);
+    const pontosMap = {};
+    (pontos || []).forEach(p => { pontosMap[p.data] = p; });
+
+    const fmt2 = v => (v || 0).toFixed(1);
+    div.innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:16px">
+      <div class="kpi-card green"><div class="kpi-label">Dias Trabalhados</div><div class="kpi-value">${resumo.total_dias}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Horas Normais</div><div class="kpi-value">${fmt2(resumo.total_horas_normais)}h</div></div>
+      <div class="kpi-card orange"><div class="kpi-label">Horas Extras</div><div class="kpi-value">${fmt2(resumo.total_horas_extras_70)}h</div></div>
+      <div class="kpi-card red"><div class="kpi-label">Faltas</div><div class="kpi-value">${resumo.total_faltas}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Atestados</div><div class="kpi-value">${resumo.total_atestados}</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Entrada</th><th>Saída</th><th>H. Normais</th><th>H. Extra</th><th>Ocorrência</th><th>Obs</th>
+          ${currentUser?.role !== 'tecnico' ? '<th>Ações</th>' : ''}
+        </tr></thead>
+        <tbody>
+          ${(pontos || []).map(p => `
+          <tr class="${p.falta ? 'ponto-falta' : ''}">
+            <td class="ponto-day">${new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR')}</td>
+            <td>${p.entrada || '-'}</td>
+            <td>${p.saida || '-'}</td>
+            <td>${(p.horas_normais || 0).toFixed(1)}h</td>
+            <td>${(p.horas_extras_70 || 0).toFixed(1)}h</td>
+            <td>${[p.falta?'Falta':null,p.atestado?'Atestado':null,p.afastamento?'Afastado':null,p.ferias?'Férias':null].filter(Boolean).join(', ') || '-'}</td>
+            <td>${p.observacoes || '-'}</td>
+            ${currentUser?.role !== 'tecnico' ? `<td>
+              <button class="btn-icon" onclick="excluirPonto(${p.id}, ${colaboradorId})">🗑</button>
+            </td>` : ''}
+          </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;color:#999">Nenhum registro neste mês</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) {
+    div.innerHTML = `<p style="color:red">Erro: ${e.message}</p>`;
+  }
+}
+
+// ─── MODAL COLABORADOR ────────────────────────────────────────────────────────
+async function abrirModalColab(id = null) {
+  let colab = null;
+  if (id) {
+    try { colab = await api('GET', `/api/colaboradores/${id}`); } catch(e) {}
+  }
+  const v = (field) => colab ? (colab[field] ?? '') : '';
+  const sel = (field, val) => colab && colab[field] === val ? 'selected' : '';
+
+  const html = `
+  <div class="modal-overlay" id="modal-colab" onclick="if(event.target===this)fecharModal('modal-colab')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>${id ? 'Editar Colaborador' : 'Novo Colaborador'}</h2>
+        <button class="modal-close" onclick="fecharModal('modal-colab')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="section-divider">Dados Pessoais</div>
+          <div class="form-group full"><label>Nome Completo *</label><input id="c-nome" value="${v('nome')}" placeholder="Nome completo"></div>
+          <div class="form-group"><label>CPF *</label><input id="c-cpf" value="${v('cpf')}" placeholder="000.000.000-00"></div>
+          <div class="form-group"><label>RG</label><input id="c-rg" value="${v('rg')}"></div>
+          <div class="form-group"><label>Data de Nascimento</label><input type="date" id="c-nasc" value="${v('data_nascimento')}"></div>
+          <div class="form-group"><label>Estado Civil</label>
+            <select id="c-ecivil">
+              <option value="">-</option>
+              ${['Solteiro(a)','Casado(a)','Divorciado(a)','Viúvo(a)','União Estável'].map(o=>`<option ${v('estado_civil')===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Gênero</label>
+            <select id="c-genero">
+              <option value="">-</option>
+              <option ${sel('genero','Masculino')}>Masculino</option>
+              <option ${sel('genero','Feminino')}>Feminino</option>
+              <option ${sel('genero','Outro')}>Outro</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Escolaridade</label>
+            <select id="c-escol">
+              <option value="">-</option>
+              ${['Fundamental','Médio Incompleto','Médio Completo','Superior Incompleto','Superior Completo','Pós-Graduação'].map(o=>`<option ${v('escolaridade')===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Telefone</label><input id="c-tel" value="${v('telefone')}" placeholder="(00) 00000-0000"></div>
+          <div class="form-group"><label>E-mail</label><input type="email" id="c-email" value="${v('email')}"></div>
+
+          <div class="section-divider">Endereço</div>
+          <div class="form-group"><label>CEP</label><input id="c-cep" value="${v('cep')}" placeholder="00000-000"></div>
+          <div class="form-group"><label>Logradouro</label><input id="c-logr" value="${v('logradouro')}"></div>
+          <div class="form-group"><label>Número</label><input id="c-num" value="${v('numero')}"></div>
+          <div class="form-group"><label>Complemento</label><input id="c-comp" value="${v('complemento')}"></div>
+          <div class="form-group"><label>Bairro</label><input id="c-bairro" value="${v('bairro')}"></div>
+          <div class="form-group"><label>Cidade</label><input id="c-cidade" value="${v('cidade')}"></div>
+          <div class="form-group"><label>Estado</label><input id="c-estado" value="${v('estado')}" maxlength="2" placeholder="SP"></div>
+
+          <div class="section-divider">Dados Profissionais</div>
+          <div class="form-group"><label>Matrícula</label><input id="c-mat" value="${v('matricula')}"></div>
+          <div class="form-group"><label>Cargo *</label><input id="c-cargo" value="${v('cargo')}"></div>
+          <div class="form-group"><label>Setor *</label>
+            <input id="c-setor" value="${v('setor')}" list="setores-list">
+            <datalist id="setores-list">
+              ${['PRODUÇÃO','ADM','MANUTENÇÃO','QUALIDADE','LOGISTICA','DIRETORIA'].map(s=>`<option value="${s}">`).join('')}
+            </datalist>
+          </div>
+          <div class="form-group"><label>Local</label><input id="c-local" value="${v('local')}"></div>
+          <div class="form-group"><label>CBO</label><input id="c-cbo" value="${v('cbo')}"></div>
+          <div class="form-group"><label>Vínculo *</label>
+            <select id="c-vinculo">
+              <option value="CLT" ${sel('vinculo','CLT')}>CLT</option>
+              <option value="PJ" ${sel('vinculo','PJ')}>PJ</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Tipo MO</label>
+            <select id="c-mo">
+              <option value="MOD" ${sel('tipo_mo','MOD')}>MOD — Direta</option>
+              <option value="MOI" ${sel('tipo_mo','MOI')}>MOI — Indireta</option>
+            </select>
+          </div>
+          <div class="form-group"><label>PF / PJ</label>
+            <select id="c-pjpf">
+              <option value="PF" ${v('tipo_pj_pf')==='PF'?'selected':''}>PF</option>
+              <option value="PJ" ${v('tipo_pj_pf')==='PJ'?'selected':''}>PJ (CNPJ)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>CNPJ (se PJ)</label><input id="c-cnpj" value="${v('cnpj')}"></div>
+          <div class="form-group"><label>Admissão</label><input type="date" id="c-adm" value="${v('data_admissao')}"></div>
+          <div class="form-group"><label>Demissão</label><input type="date" id="c-dem" value="${v('data_demissao')}"></div>
+          <div class="form-group"><label>Status</label>
+            <select id="c-status">
+              <option value="ativo" ${sel('status','ativo')}>Ativo</option>
+              <option value="afastado" ${sel('status','afastado')}>Afastado</option>
+              <option value="desligado" ${sel('status','desligado')}>Desligado</option>
+            </select>
+          </div>
+
+          <div class="section-divider">Remuneração e Benefícios</div>
+          <div class="form-group"><label>Salário Base (R$) *</label><input type="number" step="0.01" id="c-sal" value="${v('salario_base')}"></div>
+          <div class="form-group"><label>Cesta Básica (R$)</label><input type="number" step="0.01" id="c-cesta" value="${v('cesta_basica') || 0}"></div>
+          <div class="form-group"><label>Aux. Transporte (R$)</label><input type="number" step="0.01" id="c-transp" value="${v('aux_transporte') || 0}"></div>
+          <div class="form-group"><label>Plano de Saúde (R$)</label><input type="number" step="0.01" id="c-saude" value="${v('plano_saude') || 0}"></div>
+          <div class="form-group"><label>Conv. Odonto (R$)</label><input type="number" step="0.01" id="c-odonto" value="${v('convenio_odonto') || 0}"></div>
+          <div class="form-group"><label>Aux. Moradia (R$)</label><input type="number" step="0.01" id="c-moradia" value="${v('aux_moradia') || 0}"></div>
+          <div class="form-group"><label>Cartão Caju (R$)</label><input type="number" step="0.01" id="c-caju" value="${v('caju_extra') || 0}"></div>
+
+          <div class="section-divider">Dados Bancários</div>
+          <div class="form-group"><label>Banco</label><input id="c-banco" value="${v('banco')}"></div>
+          <div class="form-group"><label>Agência</label><input id="c-agencia" value="${v('agencia')}"></div>
+          <div class="form-group"><label>Conta</label><input id="c-conta" value="${v('conta')}"></div>
+          <div class="form-group"><label>Tipo de Conta</label>
+            <select id="c-tconta">
+              <option value="">-</option>
+              <option ${v('tipo_conta')==='Corrente'?'selected':''}>Corrente</option>
+              <option ${v('tipo_conta')==='Poupança'?'selected':''}>Poupança</option>
+              <option ${v('tipo_conta')==='PIX'?'selected':''}>PIX</option>
+            </select>
+          </div>
+          <div class="form-group full"><label>Chave PIX</label><input id="c-pix" value="${v('pix')}"></div>
+          <div class="form-group full"><label>Observações</label><textarea id="c-obs">${v('observacoes')}</textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-colab')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarColab(${id || 'null'})">💾 Salvar</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function salvarColab(id) {
+  const g = (i) => document.getElementById(i)?.value || null;
+  const gn = (i) => parseFloat(document.getElementById(i)?.value) || 0;
+
+  const data = {
+    nome: g('c-nome'), cpf: g('c-cpf'), rg: g('c-rg'),
+    data_nascimento: g('c-nasc') || null,
+    estado_civil: g('c-ecivil'), genero: g('c-genero'), escolaridade: g('c-escol'),
+    telefone: g('c-tel'), email: g('c-email'),
+    cep: g('c-cep'), logradouro: g('c-logr'), numero: g('c-num'),
+    complemento: g('c-comp'), bairro: g('c-bairro'), cidade: g('c-cidade'), estado: g('c-estado'),
+    matricula: g('c-mat'), cargo: g('c-cargo'), setor: g('c-setor'), local: g('c-local'), cbo: g('c-cbo'),
+    vinculo: g('c-vinculo'), tipo_mo: g('c-mo'), tipo_pj_pf: g('c-pjpf'), cnpj: g('c-cnpj'),
+    data_admissao: g('c-adm') || null, data_demissao: g('c-dem') || null,
+    status: g('c-status'),
+    salario_base: gn('c-sal'), cesta_basica: gn('c-cesta'), aux_transporte: gn('c-transp'),
+    plano_saude: gn('c-saude'), convenio_odonto: gn('c-odonto'),
+    aux_moradia: gn('c-moradia'), caju_extra: gn('c-caju'),
+    banco: g('c-banco'), agencia: g('c-agencia'), conta: g('c-conta'),
+    tipo_conta: g('c-tconta'), pix: g('c-pix'), observacoes: g('c-obs'),
+  };
+
+  if (!data.nome || !data.cpf) { toast('Nome e CPF são obrigatórios', 'error'); return; }
+
+  try {
+    if (id) {
+      await api('PUT', `/api/colaboradores/${id}`, data);
+      toast('Colaborador atualizado!');
+    } else {
+      await api('POST', '/api/colaboradores/', data);
+      toast('Colaborador cadastrado!');
+    }
+    fecharModal('modal-colab');
+    renderColaboradores();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ─── PONTO ────────────────────────────────────────────────────────────────────
+async function renderPonto() {
+  const content = document.getElementById('content');
+  const hoje = new Date().toISOString().slice(0, 7);
+  content.innerHTML = `
+  <div class="card">
+    <div class="card-title">🕐 Controle de Ponto</div>
+    <div class="filter-bar">
+      <input type="month" id="mes-ponto-global" value="${hoje}" onchange="carregarPontoGlobal()">
+      <select id="colab-ponto-sel" onchange="carregarPontoGlobal()">
+        <option value="">Todos os colaboradores</option>
+      </select>
+      ${currentUser?.role !== 'tecnico' ? `<button class="btn btn-primary" onclick="abrirModalPontoGlobal()">+ Lançar Ponto</button>` : ''}
+    </div>
+    <div id="ponto-global-content"><div class="loading"><div class="spin"></div></div></div>
+  </div>`;
+
+  // Carregar colaboradores no select
+  try {
+    const colabs = await api('GET', '/api/colaboradores/?status=ativo');
+    const sel = document.getElementById('colab-ponto-sel');
+    colabs.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id; opt.textContent = c.nome;
+      sel.appendChild(opt);
+    });
+    colaboradoresCache = colabs;
+  } catch(e) {}
+  carregarPontoGlobal();
+}
+
+async function carregarPontoGlobal() {
+  const mes = document.getElementById('mes-ponto-global')?.value;
+  const colabId = document.getElementById('colab-ponto-sel')?.value;
+  const div = document.getElementById('ponto-global-content');
+  if (!div || !mes) return;
+  div.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+  try {
+    let url = `/api/pontos/?mes_ref=${mes}`;
+    if (colabId) url += `&colaborador_id=${colabId}`;
+    const pontos = await api('GET', url);
+    const colabNome = {};
+    colaboradoresCache.forEach(c => { colabNome[c.id] = c.nome; });
+
+    div.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Colaborador</th><th>Data</th><th>Entrada</th><th>Saída</th>
+          <th>H. Normais</th><th>H. Extra</th><th>Ocorrência</th><th>Obs</th>
+          ${currentUser?.role !== 'tecnico' ? '<th>Ações</th>' : ''}
+        </tr></thead>
+        <tbody>
+          ${(pontos || []).map(p => `
+          <tr class="${p.falta ? 'ponto-falta' : ''}">
+            <td><strong>${colabNome[p.colaborador_id] || 'ID '+p.colaborador_id}</strong></td>
+            <td>${new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR')}</td>
+            <td>${p.entrada || '-'}</td>
+            <td>${p.saida || '-'}</td>
+            <td>${(p.horas_normais || 0).toFixed(1)}h</td>
+            <td>${(p.horas_extras_70 || 0).toFixed(1)}h</td>
+            <td>${[p.falta?'Falta':null,p.atestado?'Atestado':null,p.afastamento?'Afastado':null,p.ferias?'Férias':null].filter(Boolean).join(', ') || '-'}</td>
+            <td>${p.observacoes || '-'}</td>
+            ${currentUser?.role !== 'tecnico' ? `<td><button class="btn-icon" onclick="excluirPontoGlobal(${p.id})">🗑</button></td>` : ''}
+          </tr>`).join('') || `<tr><td colspan="9" style="text-align:center;color:#999">Nenhum registro encontrado</td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) {
+    div.innerHTML = `<p style="color:red">Erro: ${e.message}</p>`;
+  }
+}
+
+async function excluirPontoGlobal(id) {
+  if (!confirm('Excluir este registro de ponto?')) return;
+  try {
+    await api('DELETE', `/api/pontos/${id}`);
+    toast('Registro excluído');
+    carregarPontoGlobal();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function excluirPonto(id, colabId) {
+  if (!confirm('Excluir este registro de ponto?')) return;
+  try {
+    await api('DELETE', `/api/pontos/${id}`);
+    toast('Registro excluído');
+    carregarPontoColab(colabId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function abrirModalPontoGlobal() {
+  abrirModalPonto(null);
+}
+
+function abrirModalPonto(colabId = null) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const mesRef = hoje.slice(0, 7);
+  const html = `
+  <div class="modal-overlay" id="modal-ponto" onclick="if(event.target===this)fecharModal('modal-ponto')">
+    <div class="modal" style="max-width:520px">
+      <div class="modal-header">
+        <h2>🕐 Lançar Ponto</h2>
+        <button class="modal-close" onclick="fecharModal('modal-ponto')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full"><label>Colaborador *</label>
+            <select id="p-colab">
+              <option value="">Selecione...</option>
+              ${colaboradoresCache.filter(c => c.status === 'ativo').map(c => `<option value="${c.id}" ${c.id == colabId ? 'selected' : ''}>${c.nome}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Data *</label><input type="date" id="p-data" value="${hoje}"></div>
+          <div class="form-group"><label>Mês Ref.</label><input type="month" id="p-mes" value="${mesRef}"></div>
+          <div class="form-group"><label>Entrada</label><input type="time" id="p-entrada" value="07:00"></div>
+          <div class="form-group"><label>Saída</label><input type="time" id="p-saida" value="17:00"></div>
+          <div class="form-group"><label>Intervalo (min)</label><input type="number" id="p-intervalo" value="60"></div>
+          <div class="form-group"><label>H. Normais</label><input type="number" step="0.1" id="p-hnorm" value="8"></div>
+          <div class="form-group"><label>H. Extras 70%</label><input type="number" step="0.1" id="p-hext" value="0"></div>
+          <div class="form-group"><label>H. Noturnas</label><input type="number" step="0.1" id="p-hnot" value="0"></div>
+          <div class="form-group"><label>Ocorrência</label>
+            <select id="p-ocor">
+              <option value="">Normal</option>
+              <option value="falta">Falta</option>
+              <option value="atestado">Atestado</option>
+              <option value="afastamento">Afastamento</option>
+              <option value="ferias">Férias</option>
+            </select>
+          </div>
+          <div class="form-group full"><label>Observações</label><input id="p-obs"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-ponto')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarPonto(${colabId || 'null'})">💾 Salvar</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function salvarPonto(colabId) {
+  const ocor = document.getElementById('p-ocor')?.value;
+  const colaboradorId = document.getElementById('p-colab')?.value || colabId;
+  if (!colaboradorId) { toast('Selecione um colaborador', 'error'); return; }
+
+  const data = {
+    colaborador_id: parseInt(colaboradorId),
+    data: document.getElementById('p-data')?.value,
+    mes_ref: document.getElementById('p-mes')?.value,
+    entrada: document.getElementById('p-entrada')?.value || null,
+    saida: document.getElementById('p-saida')?.value || null,
+    intervalo_min: parseInt(document.getElementById('p-intervalo')?.value) || 60,
+    horas_normais: parseFloat(document.getElementById('p-hnorm')?.value) || 0,
+    horas_extras_70: parseFloat(document.getElementById('p-hext')?.value) || 0,
+    horas_noturnas: parseFloat(document.getElementById('p-hnot')?.value) || 0,
+    falta: ocor === 'falta',
+    atestado: ocor === 'atestado',
+    afastamento: ocor === 'afastamento',
+    ferias: ocor === 'ferias',
+    observacoes: document.getElementById('p-obs')?.value || null,
+  };
+
+  try {
+    await api('POST', '/api/pontos/', data);
+    toast('Ponto lançado!');
+    fecharModal('modal-ponto');
+    if (colabId) carregarPontoColab(colabId);
+    else carregarPontoGlobal();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ─── FOLHA ────────────────────────────────────────────────────────────────────
+async function renderFolha() {
+  const content = document.getElementById('content');
+  try {
+    folhasCache = await api('GET', '/api/folha/');
+    const canEdit = currentUser?.role !== 'tecnico';
+    const fmt = v => (v || 0).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
+
+    content.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="card-title" style="margin:0">💰 Folhas de Pagamento</div>
+        ${canEdit ? `<button class="btn btn-primary" onclick="abrirModalNovaFolha()">+ Nova Folha</button>` : ''}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mês</th><th>Descrição</th><th>Status</th><th>Proventos</th><th>Descontos</th><th>Líquido</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${(folhasCache || []).map(f => `
+            <tr>
+              <td><strong>${f.mes_ref}</strong></td>
+              <td>${f.descricao || '-'}</td>
+              <td>${badgeFolha(f.status)}</td>
+              <td>${fmt(f.total_proventos)}</td>
+              <td>${fmt(f.total_descontos)}</td>
+              <td><strong>${fmt(f.total_liquido)}</strong></td>
+              <td>
+                <button class="btn btn-sm btn-outline" onclick="abrirFolha(${f.id})">📋 Abrir</button>
+                <button class="btn btn-sm btn-success" onclick="exportarFolha(${f.id}, '${f.mes_ref}')">📥 Excel</button>
+              </td>
+            </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#999">Nenhuma folha encontrada</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } catch(e) {
+    content.innerHTML = `<div class="card"><p style="color:red">Erro: ${e.message}</p></div>`;
+  }
+}
+
+function abrirModalNovaFolha() {
+  const hoje = new Date().toISOString().slice(0,7);
+  const html = `
+  <div class="modal-overlay" id="modal-nova-folha" onclick="if(event.target===this)fecharModal('modal-nova-folha')">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header"><h2>Nova Folha</h2><button class="modal-close" onclick="fecharModal('modal-nova-folha')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-grid col1">
+          <div class="form-group"><label>Mês de Referência *</label><input type="month" id="nf-mes" value="${hoje}"></div>
+          <div class="form-group"><label>Descrição</label><input id="nf-desc" placeholder="ex: Folha Junho 2026"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-nova-folha')">Cancelar</button>
+        <button class="btn btn-primary" onclick="criarFolha()">Criar Folha</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function criarFolha() {
+  const mes = document.getElementById('nf-mes')?.value;
+  const desc = document.getElementById('nf-desc')?.value;
+  if (!mes) { toast('Selecione o mês', 'error'); return; }
+  try {
+    await api('POST', '/api/folha/', { mes_ref: mes, descricao: desc });
+    toast('Folha criada!');
+    fecharModal('modal-nova-folha');
+    renderFolha();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function abrirFolha(folhaId) {
+  const content = document.getElementById('content');
+  content.innerHTML = '<div class="loading"><div class="spin"></div><br>Carregando folha...</div>';
+  try {
+    const [folha, pagamentos, eventos] = await Promise.all([
+      api('GET', `/api/folha/${folhaId}`),
+      api('GET', `/api/folha/${folhaId}/pagamentos`),
+      api('GET', `/api/folha/${folhaId}/eventos`),
+    ]);
+    const colabs = await api('GET', '/api/colaboradores/');
+    const colabMap = {};
+    colabs.forEach(c => { colabMap[c.id] = c; });
+    const fmt = v => (v || 0).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
+    const canEdit = currentUser?.role !== 'tecnico' && folha.status === 'aberta';
+
+    content.innerHTML = `
+    <button class="btn btn-outline btn-sm" onclick="renderFolha()" style="margin-bottom:16px">← Voltar às folhas</button>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+        <div class="card-title" style="margin:0">💰 ${folha.descricao || folha.mes_ref}</div>
+        ${badgeFolha(folha.status)}
+        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+          ${canEdit ? `
+            <button class="btn btn-primary btn-sm" onclick="calcularFolha(${folhaId})">🔄 Calcular</button>
+            <button class="btn btn-warning btn-sm" onclick="abrirModalEventos(${folhaId})">+ Eventos</button>
+            <button class="btn btn-warning btn-sm" onclick="abrirModalAdiantamentos(${folhaId}, ${JSON.stringify(pagamentos).replace(/"/g,'&quot;')})">💵 Adiantamentos</button>
+            <button class="btn btn-danger btn-sm" onclick="fecharFolha(${folhaId})">🔒 Fechar</button>
+          ` : ''}
+          ${folha.status !== 'aberta' && currentUser?.role !== 'tecnico' ? `<button class="btn btn-outline btn-sm" onclick="reabrirFolha(${folhaId})">🔓 Reabrir</button>` : ''}
+          <button class="btn btn-success btn-sm" onclick="exportarFolha(${folhaId}, '${folha.mes_ref}')">📥 Exportar Excel</button>
+        </div>
+      </div>
+      <div class="kpi-grid" style="margin:16px 0">
+        <div class="kpi-card green"><div class="kpi-label">Proventos</div><div class="kpi-value" style="font-size:16px">${fmt(folha.total_proventos)}</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Descontos</div><div class="kpi-value" style="font-size:16px">${fmt(folha.total_descontos)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Líquido Total</div><div class="kpi-value" style="font-size:16px">${fmt(folha.total_liquido)}</div></div>
+        <div class="kpi-card orange"><div class="kpi-label">Benefícios</div><div class="kpi-value" style="font-size:16px">${fmt(folha.total_beneficios)}</div></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-pagtos')">💰 Pagamentos (${pagamentos.length})</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-eventos')">📋 Eventos (${eventos.length})</button>
+    </div>
+
+    <div id="tab-pagtos" class="tab-pane active card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Colaborador</th><th>Vínculo</th><th>Sal. Base</th><th>Variáveis</th>
+            <th>Benefícios</th><th>Total Prov.</th><th>INSS</th><th>IRRF</th>
+            <th>Adiantamento</th><th>Caju</th><th>Saldo Dia 05</th>
+          </tr></thead>
+          <tbody>
+            ${pagamentos.map(p => {
+              const c = colabMap[p.colaborador_id];
+              return `<tr>
+                <td><strong>${c?.nome || 'ID '+p.colaborador_id}</strong></td>
+                <td><span class="badge badge-blue">${c?.vinculo || '-'}</span></td>
+                <td>${fmt(p.salario_base)}</td>
+                <td>${fmt(p.total_variaveis)}</td>
+                <td>${fmt(p.total_beneficios)}</td>
+                <td>${fmt(p.total_proventos)}</td>
+                <td>${fmt(p.inss)}</td>
+                <td>${fmt(p.irrf)}</td>
+                <td>${fmt(p.adiantamento_dia20)}</td>
+                <td>${fmt(p.caju)}</td>
+                <td><strong>${fmt(p.saldo_pagar_dia5)}</strong></td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="11" style="text-align:center;color:#999">Nenhum pagamento calculado. Clique em "Calcular".</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-eventos" class="tab-pane card" style="display:none">
+      ${canEdit ? `<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="abrirModalEventos(${folhaId})">+ Adicionar Evento</button></div>` : ''}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Colaborador</th><th>Código</th><th>Descrição</th><th>Tipo</th><th>Referência</th><th>Valor</th>${canEdit ? '<th>Ações</th>' : ''}</tr></thead>
+          <tbody>
+            ${eventos.map(e => {
+              const c = colabMap[e.colaborador_id];
+              const tipoBadge = {provento:'badge-green',desconto:'badge-red',beneficio:'badge-blue',informativo:'badge-gray'};
+              return `<tr>
+                <td>${c?.nome || 'ID '+e.colaborador_id}</td>
+                <td>${e.codigo || '-'}</td>
+                <td>${e.descricao}</td>
+                <td><span class="badge ${tipoBadge[e.tipo]||'badge-gray'}">${e.tipo}</span></td>
+                <td>${e.referencia || '-'}</td>
+                <td>${fmt(e.valor)}</td>
+                ${canEdit ? `<td><button class="btn-icon" onclick="excluirEvento(${folhaId},${e.id})">🗑</button></td>` : ''}
+              </tr>`;
+            }).join('') || '<tr><td colspan="7" style="text-align:center;color:#999">Nenhum evento lançado</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } catch(e) {
+    content.innerHTML = `<div class="card"><p style="color:red">Erro: ${e.message}</p></div>`;
+  }
+}
+
+async function calcularFolha(folhaId) {
+  try {
+    const res = await api('POST', `/api/folha/${folhaId}/calcular`);
+    toast(`Folha calculada! ${res.total_colaboradores} colaboradores processados.`);
+    abrirFolha(folhaId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function fecharFolha(folhaId) {
+  if (!confirm('Fechar esta folha? Não será mais possível adicionar eventos.')) return;
+  try {
+    await api('POST', `/api/folha/${folhaId}/fechar`);
+    toast('Folha fechada!');
+    abrirFolha(folhaId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function reabrirFolha(folhaId) {
+  try {
+    await api('POST', `/api/folha/${folhaId}/reabrir`);
+    toast('Folha reaberta!');
+    abrirFolha(folhaId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function exportarFolha(folhaId, mesRef) {
+  try {
+    const res = await fetch(`${API}/api/folha/${folhaId}/exportar`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.detail); }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Folha_${mesRef}.xlsx`;
+    a.click(); URL.revokeObjectURL(url);
+    toast('Excel gerado!');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function excluirEvento(folhaId, eventoId) {
+  if (!confirm('Excluir este evento?')) return;
+  try {
+    await api('DELETE', `/api/folha/${folhaId}/eventos/${eventoId}`);
+    toast('Evento excluído');
+    abrirFolha(folhaId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function abrirModalEventos(folhaId) {
+  const html = `
+  <div class="modal-overlay" id="modal-eventos" onclick="if(event.target===this)fecharModal('modal-eventos')">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-header"><h2>+ Adicionar Evento</h2><button class="modal-close" onclick="fecharModal('modal-eventos')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full"><label>Colaborador *</label>
+            <select id="ev-colab">
+              <option value="">Selecione...</option>
+              ${colaboradoresCache.filter(c => c.status === 'ativo').map(c => `<option value="${c.id}">${c.nome}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Código</label><input id="ev-cod" placeholder="ex: 203"></div>
+          <div class="form-group"><label>Tipo *</label>
+            <select id="ev-tipo">
+              <option value="provento">Provento (entra)</option>
+              <option value="desconto">Desconto (sai)</option>
+              <option value="beneficio">Benefício</option>
+              <option value="informativo">Informativo</option>
+            </select>
+          </div>
+          <div class="form-group full"><label>Descrição *</label><input id="ev-desc" placeholder="ex: HORAS EXTRAS 70%"></div>
+          <div class="form-group"><label>Referência (h/dias)</label><input type="number" step="0.1" id="ev-ref" value="0"></div>
+          <div class="form-group"><label>Valor (R$) *</label><input type="number" step="0.01" id="ev-val" value="0"></div>
+          <div class="form-group full"><label>Observações</label><input id="ev-obs"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-eventos')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarEvento(${folhaId})">💾 Salvar</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function salvarEvento(folhaId) {
+  const colabId = document.getElementById('ev-colab')?.value;
+  if (!colabId) { toast('Selecione o colaborador', 'error'); return; }
+  const data = {
+    folha_id: folhaId,
+    colaborador_id: parseInt(colabId),
+    codigo: document.getElementById('ev-cod')?.value || null,
+    descricao: document.getElementById('ev-desc')?.value,
+    tipo: document.getElementById('ev-tipo')?.value,
+    referencia: parseFloat(document.getElementById('ev-ref')?.value) || 0,
+    valor: parseFloat(document.getElementById('ev-val')?.value) || 0,
+    observacoes: document.getElementById('ev-obs')?.value || null,
+  };
+  if (!data.descricao) { toast('Preencha a descrição', 'error'); return; }
+  try {
+    await api('POST', `/api/folha/${folhaId}/eventos`, data);
+    toast('Evento adicionado!');
+    fecharModal('modal-eventos');
+    abrirFolha(folhaId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function abrirModalAdiantamentos(folhaId, pagamentos) {
+  const colabMap = {};
+  colaboradoresCache.forEach(c => { colabMap[c.id] = c.nome; });
+  const rows = pagamentos.map(p => `
+    <tr>
+      <td>${colabMap[p.colaborador_id] || 'ID '+p.colaborador_id}</td>
+      <td><input type="number" step="0.01" value="${p.adiantamento_dia20 || 0}" id="adt-${p.colaborador_id}" style="width:120px;padding:5px;border:1.5px solid #ddd;border-radius:5px"></td>
+      <td><input type="number" step="0.01" value="${p.caju || 0}" id="caju-${p.colaborador_id}" style="width:120px;padding:5px;border:1.5px solid #ddd;border-radius:5px"></td>
+    </tr>`).join('');
+
+  const html = `
+  <div class="modal-overlay" id="modal-adt" onclick="if(event.target===this)fecharModal('modal-adt')">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-header"><h2>💵 Adiantamentos e Caju</h2><button class="modal-close" onclick="fecharModal('modal-adt')">✕</button></div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:#999;margin-bottom:12px">Informe os valores pagos no dia 20 (adiantamento) e via cartão Caju para cada colaborador.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Colaborador</th><th>Adiantamento Dia 20 (R$)</th><th>Cartão Caju (R$)</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-adt')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarAdiantamentos(${folhaId}, ${JSON.stringify(pagamentos.map(p=>p.colaborador_id)).replace(/"/g,'&quot;')})">💾 Salvar</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function salvarAdiantamentos(folhaId, colabIds) {
+  const dados = colabIds.map(cid => ({
+    colaborador_id: cid,
+    adiantamento_dia20: parseFloat(document.getElementById(`adt-${cid}`)?.value) || 0,
+    caju: parseFloat(document.getElementById(`caju-${cid}`)?.value) || 0,
+  }));
+  try {
+    await api('POST', `/api/folha/${folhaId}/adiantamentos`, dados);
+    toast('Adiantamentos salvos!');
+    fecharModal('modal-adt');
+    abrirFolha(folhaId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ─── USUÁRIOS ─────────────────────────────────────────────────────────────────
+async function renderUsuarios() {
+  const content = document.getElementById('content');
+  try {
+    const users = await api('GET', '/api/users/');
+    content.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="card-title" style="margin:0">🔐 Usuários do Sistema</div>
+        <button class="btn btn-primary" onclick="abrirModalUser()">+ Novo Usuário</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Cargo</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${users.map(u => `<tr>
+              <td><strong>${u.nome}</strong></td>
+              <td>${u.email}</td>
+              <td><span class="badge badge-blue">${u.role}</span></td>
+              <td>${u.cargo || '-'}</td>
+              <td><span class="badge ${u.is_active ? 'badge-green' : 'badge-red'}">${u.is_active ? 'Ativo' : 'Inativo'}</span></td>
+              <td>
+                <button class="btn-icon" onclick="abrirModalUser(${u.id})">✏️</button>
+                ${u.id !== currentUser?.id ? `<button class="btn-icon" onclick="toggleUser(${u.id}, ${!u.is_active})">${u.is_active ? '🚫' : '✅'}</button>` : ''}
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } catch(e) {
+    content.innerHTML = `<div class="card"><p style="color:red">Erro: ${e.message}</p></div>`;
+  }
+}
+
+function abrirModalUser(id = null) {
+  const html = `
+  <div class="modal-overlay" id="modal-user" onclick="if(event.target===this)fecharModal('modal-user')">
+    <div class="modal" style="max-width:440px">
+      <div class="modal-header"><h2>${id ? 'Editar Usuário' : 'Novo Usuário'}</h2><button class="modal-close" onclick="fecharModal('modal-user')">✕</button></div>
+      <div class="modal-body">
+        <div class="form-grid col1">
+          <div class="form-group"><label>Nome *</label><input id="u-nome" placeholder="Nome completo"></div>
+          <div class="form-group"><label>E-mail *</label><input type="email" id="u-email" placeholder="email@qualimpel.com.br"></div>
+          ${!id ? `<div class="form-group"><label>Senha *</label><input type="password" id="u-senha" placeholder="Mínimo 6 caracteres"></div>` : ''}
+          <div class="form-group"><label>Perfil</label>
+            <select id="u-role">
+              <option value="tecnico">Técnico (somente leitura)</option>
+              <option value="gestor">Gestor</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Cargo</label><input id="u-cargo" placeholder="ex: Analista de RH"></div>
+          <div class="form-group"><label>Telefone</label><input id="u-tel"></div>
+          <div class="form-group"><label>Matrícula</label><input id="u-mat"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-user')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarUser(${id || 'null'})">💾 Salvar</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function salvarUser(id) {
+  const g = (i) => document.getElementById(i)?.value || null;
+  const data = {
+    nome: g('u-nome'), email: g('u-email'),
+    role: g('u-role'), cargo: g('u-cargo'),
+    telefone: g('u-tel'), matricula: g('u-mat'),
+  };
+  if (!id) data.senha = g('u-senha');
+  if (!data.nome || !data.email) { toast('Nome e e-mail obrigatórios', 'error'); return; }
+  try {
+    if (id) await api('PUT', `/api/users/${id}`, data);
+    else await api('POST', '/api/users/', data);
+    toast(id ? 'Usuário atualizado!' : 'Usuário criado!');
+    fecharModal('modal-user');
+    renderUsuarios();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function toggleUser(id, activate) {
+  try {
+    await api('PUT', `/api/users/${id}`, { is_active: activate });
+    toast(activate ? 'Usuário ativado' : 'Usuário desativado');
+    renderUsuarios();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ─── MINHA CONTA ─────────────────────────────────────────────────────────────
+function showMinhaConta() {
+  const html = `
+  <div class="modal-overlay" id="modal-conta" onclick="if(event.target===this)fecharModal('modal-conta')">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-header"><h2>⚙ Minha Conta</h2><button class="modal-close" onclick="fecharModal('modal-conta')">✕</button></div>
+      <div class="modal-body">
+        <p style="margin-bottom:16px"><strong>${currentUser?.nome}</strong><br><span style="color:#999;font-size:13px">${currentUser?.email} · ${currentUser?.role}</span></p>
+        <hr style="border:none;border-top:1px solid #eee;margin-bottom:16px">
+        <p style="font-size:13px;font-weight:600;margin-bottom:12px">Alterar Senha</p>
+        <div class="form-grid col1">
+          <div class="form-group"><label>Senha Atual</label><input type="password" id="mc-atual"></div>
+          <div class="form-group"><label>Nova Senha</label><input type="password" id="mc-nova"></div>
+          <div class="form-group"><label>Confirmar Nova Senha</label><input type="password" id="mc-conf"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modal-conta')">Fechar</button>
+        <button class="btn btn-primary" onclick="alterarSenha()">Alterar Senha</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function alterarSenha() {
+  const atual = document.getElementById('mc-atual')?.value;
+  const nova = document.getElementById('mc-nova')?.value;
+  const conf = document.getElementById('mc-conf')?.value;
+  if (!atual || !nova) { toast('Preencha todos os campos', 'error'); return; }
+  if (nova !== conf) { toast('As senhas não coincidem', 'error'); return; }
+  try {
+    await api('POST', '/api/auth/change-password', { senha_atual: atual, nova_senha: nova });
+    toast('Senha alterada com sucesso!');
+    fecharModal('modal-conta');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ─── UTILITÁRIOS ──────────────────────────────────────────────────────────────
+function fecharModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const modals = document.querySelectorAll('.modal-overlay');
+    if (modals.length) modals[modals.length - 1].remove();
+  }
+});
+</script>
+</body>
+</html>
